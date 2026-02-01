@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+  <meta charset="UTF-8">
+  <title>Proteïenjag</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      /* Stel die agtergrondbeeld */
+      background-image: url('cTJYkbUKmyu946r6YL6DM.jpeg');
+      background-size: cover;
+      background-position: center;
+      margin: 0;
+      padding: 0;
+    }
+    canvas {
+      background: #fff; /* wit speelblok */
+      border: 2px solid #333;
+      display: block;
+      margin: 20px auto;
+    }
+    #score {
+      font-size: 20px;
+      margin-top: 10px;
+      color: #000;
+    }
+    h1, p {
+      color: #000;
+      text-shadow: 1px 1px #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Proteïenjag!</h1>
+  <p>Klik op die proteïenryke kosse!</p>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+  <div id="score">Punte: 0</div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreDisplay = document.getElementById("score");
+
+    let score = 0;
+
+    const foods = [
+      { name: "Eier", protein: true },
+      { name: "Hoender", protein: true },
+      { name: "Vis", protein: true },
+      { name: "Beesvleis", protein: true },
+      { name: "Bone", protein: true },
+      { name: "Lense", protein: true },
+      { name: "Tofu", protein: true },
+      { name: "Jogurt", protein: true },
+      { name: "Kaas", protein: true },
+      { name: "Neute", protein: true },
+      { name: "Brood", protein: false },
+      { name: "Rys", protein: false },
+      { name: "Appel", protein: false },
+      { name: "Wortel", protein: false },
+      { name: "Koek", protein: false },
+      { name: "Sjokolade", protein: false },
+      { name: "Koeldrank", protein: false }
+    ];
+
+    const items = foods.map(food => ({
+      ...food,
+      x: Math.random() * 500,
+      y: Math.random() * 350,
+      dx: (Math.random() - 0.5) * 2,
+      dy: (Math.random() - 0.5) * 2,
+      visible: true
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "16px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      items.forEach(item => {
+        if (!item.visible) return;
+
+        const textWidth = ctx.measureText(item.name).width;
+        const padding = 10;
+        const rectWidth = textWidth + padding * 2;
+        const rectHeight = 30;
+
+        ctx.fillStyle = item.protein ? "#A5D6A7" : "#FFAB91";
+        ctx.fillRect(item.x - rectWidth/2, item.y - rectHeight/2, rectWidth, rectHeight);
+
+        ctx.strokeStyle = "#333";
+        ctx.strokeRect(item.x - rectWidth/2, item.y - rectHeight/2, rectWidth, rectHeight);
+
+        ctx.fillStyle = "#000";
+        ctx.fillText(item.name, item.x, item.y);
+      });
+    }
+
+    function update() {
+      ctx.font = "16px Arial";
+      items.forEach(item => {
+        if (!item.visible) return;
+
+        const textWidth = ctx.measureText(item.name).width;
+        const padding = 10;
+        const rectWidth = textWidth + padding * 2;
+        const rectHeight = 30;
+
+        item.x += item.dx;
+        item.y += item.dy;
+
+        if (item.x - rectWidth/2 < 0) {
+          item.x = rectWidth/2;
+          item.dx *= -1;
+        }
+        if (item.x + rectWidth/2 > canvas.width) {
+          item.x = canvas.width - rectWidth/2;
+          item.dx *= -1;
+        }
+        if (item.y - rectHeight/2 < 0) {
+          item.y = rectHeight/2;
+          item.dy *= -1;
+        }
+        if (item.y + rectHeight/2 > canvas.height) {
+          item.y = canvas.height - rectHeight/2;
+          item.dy *= -1;
+        }
+      });
+    }
+
+    canvas.addEventListener("click", e => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      ctx.font = "16px Arial";
+      items.forEach(item => {
+        if (!item.visible) return;
+
+        const textWidth = ctx.measureText(item.name).width;
+        const padding = 10;
+        const rectWidth = textWidth + padding * 2;
+        const rectHeight = 30;
+
+        if (
+          x > item.x - rectWidth/2 &&
+          x < item.x + rectWidth/2 &&
+          y > item.y - rectHeight/2 &&
+          y < item.y + rectHeight/2
+        ) {
+          if (item.protein) {
+            score += 10;
+            item.visible = false;
+          } else {
+            score -= 5;
+          }
+          scoreDisplay.textContent = `Punte: ${score}`;
+        }
+      });
+    });
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
